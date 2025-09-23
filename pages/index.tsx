@@ -1,7 +1,10 @@
-// pages/index.tsx - With storage filters and favorites
+// pages/index.tsx - Optimized carousel with click navigation and no-scroll cards
 import Head from 'next/head';
+import { useState, useEffect, useMemo } from 'react';
 import { useAppIdeas } from '../hooks/useAppIdeasWithStorage';
-import AppIdeaCard from '../components/AppIdeaCardEnhanced';
+// import AppIdeaCard from '../components/AppIdeaCardEnhanced';
+import AppIdeaCard  from '../components/AppIdeaCardTabbed';
+// import AppIdeaCard from '../components/AppIdeaCardEnhanced';
 import ViewToggle from '../components/ViewToggle';
 
 export default function Home() {
@@ -25,11 +28,83 @@ export default function Home() {
     generateNewIdeas
   } = useAppIdeas();
 
+  // Pagination state for grid mode
+  const [currentPage, setCurrentPage] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  const [hasRequestedNewIdeas, setHasRequestedNewIdeas] = useState(false);
+
+  const cardsPerPage = 3;
+  
+  // Memoized pagination calculations for performance
+  const paginationData = useMemo(() => {
+    const totalPages = Math.ceil(currentIdeas.length / cardsPerPage);
+    const startIndex = currentPage * cardsPerPage;
+    const currentPageCards = currentIdeas.slice(startIndex, startIndex + cardsPerPage);
+    
+    return {
+      totalPages,
+      currentPageCards,
+      hasNext: currentPage < totalPages - 1,
+      hasPrev: currentPage > 0
+    };
+  }, [currentIdeas, currentPage, cardsPerPage]);
+
+  // Reset pagination when ideas change or view mode changes
+  useEffect(() => {
+    setCurrentPage(0);
+    setIsTransitioning(false);
+  }, [currentIdeas.length, viewMode, viewFilter]);
+
+  // Keyboard navigation only
+  useEffect(() => {
+    if (viewMode !== 'grid' || paginationData.totalPages <= 1) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (isTransitioning) return;
+
+      if (e.key === 'ArrowRight' && paginationData.hasNext) {
+        e.preventDefault();
+        navigateToPage(currentPage + 1);
+      } else if (e.key === 'ArrowLeft' && paginationData.hasPrev) {
+        e.preventDefault();
+        navigateToPage(currentPage - 1);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [viewMode, currentPage, paginationData, isTransitioning]);
+
+  useEffect(() => {
+    if (viewFilter !== 'unseen') {
+      setHasRequestedNewIdeas(false);
+    }
+  }, [viewFilter]);
+
+  // Optimized page navigation
+  const navigateToPage = (newPage: number) => {
+    if (newPage === currentPage || isTransitioning || newPage < 0 || newPage >= paginationData.totalPages) {
+      return;
+    }
+
+    setIsTransitioning(true);
+    
+    // Quick transition without complex animations
+    setTimeout(() => {
+      setCurrentPage(newPage);
+      setTimeout(() => {
+        setIsTransitioning(false);
+      }, 50);
+    }, 200);
+  };
+
   const handleGenerateNew = async () => {
     try {
+      setHasRequestedNewIdeas(true);
       await generateNewIdeas();
     } catch (err) {
       console.error('Failed to generate new ideas:', err);
+      setHasRequestedNewIdeas(false); // Reset to allow retry
     }
   };
 
@@ -52,6 +127,8 @@ export default function Home() {
       default: return '';
     }
   };
+
+  const showPagination = viewMode === 'grid' && paginationData.totalPages > 1;
 
   return (
     <>
@@ -192,25 +269,100 @@ export default function Home() {
                   )}
                 </div>
               ) : (
-                <div className={`cards-container ${viewMode}-mode`}>
-                  {currentIdeas.map((idea, index) => (
-                    <div 
-                      key={idea.id} 
-                      className={`card-wrapper ${viewMode === 'stack' ? (index === activeCardIndex ? 'active' : 'inactive') : ''}`}
-                    >
-                      <AppIdeaCard 
-                        idea={idea} 
-                        index={index}
-                        onDiscard={discardIdea}
-                        onToggleFavorite={toggleFavorite}
-                        isDiscarding={discardingIndex === index}
-                        isActive={index === activeCardIndex}
-                        viewMode={viewMode}
-                        showNavigation={index === activeCardIndex && currentIdeas.length > 1}
-                        onNavigate={navigateCard}
-                      />
+                <div className="cards-section">
+                  {/* Carousel Navigation */}
+                  {showPagination && (
+                    <div className="carousel-nav">
+                      <button
+                        className={`nav-arrow nav-prev ${!paginationData.hasPrev ? 'disabled' : ''}`}
+                        onClick={() => navigateToPage(currentPage - 1)}
+                        disabled={!paginationData.hasPrev || isTransitioning}
+                        aria-label="Previous page"
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </button>
+                      
+                      <div className="carousel-info">
+                        <span className="page-counter">{currentPage + 1} / {paginationData.totalPages}</span>
+                      </div>
+
+                      <button
+                        className={`nav-arrow nav-next ${!paginationData.hasNext ? 'disabled' : ''}`}
+                        onClick={() => navigateToPage(currentPage + 1)}
+                        disabled={!paginationData.hasNext || isTransitioning}
+                        aria-label="Next page"
+                      >
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M9 18l6-6-6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                        </svg>
+                      </button>
                     </div>
-                  ))}
+                  )}
+
+                  {/* Cards Container */}
+                  <div className={`cards-container ${viewMode}-mode ${isTransitioning ? 'transitioning' : ''}`}>
+                    {viewMode === 'stack' ? (
+                      // Stack mode - show all cards as before
+                      currentIdeas.map((idea, index) => (
+                        <div 
+                          key={idea.id} 
+                          className={`card-wrapper ${index === activeCardIndex ? 'active' : 'inactive'}`}
+                        >
+                          <AppIdeaCard 
+                            idea={idea} 
+                            index={index}
+                            onDiscard={discardIdea}
+                            onToggleFavorite={toggleFavorite}
+                            isDiscarding={discardingIndex === index}
+                            isActive={index === activeCardIndex}
+                            viewMode={viewMode}
+                            showNavigation={index === activeCardIndex && currentIdeas.length > 1}
+                            onNavigate={navigateCard}
+                          />
+                        </div>
+                      ))
+                    ) : (
+                      // Grid mode - show current page cards only
+                      paginationData.currentPageCards.map((idea, index) => {
+                        const globalIndex = currentPage * cardsPerPage + index;
+                        return (
+                          <div 
+                            key={`${idea.id}-${currentPage}`}
+                            className="card-wrapper grid-card"
+                          >
+                            <AppIdeaCard 
+                              idea={idea} 
+                              index={globalIndex}
+                              onDiscard={discardIdea}
+                              onToggleFavorite={toggleFavorite}
+                              isDiscarding={discardingIndex === globalIndex}
+                              isActive={false}
+                              viewMode={viewMode}
+                              showNavigation={false}
+                              onNavigate={navigateCard}
+                            />
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Pagination Dots */}
+                  {showPagination && (
+                    <div className="pagination-dots">
+                      {Array.from({ length: paginationData.totalPages }, (_, i) => (
+                        <button
+                          key={i}
+                          className={`dot ${i === currentPage ? 'active' : ''}`}
+                          onClick={() => navigateToPage(i)}
+                          disabled={isTransitioning}
+                          aria-label={`Go to page ${i + 1}`}
+                        />
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -229,6 +381,207 @@ export default function Home() {
       </div>
 
       <style jsx>{`
+        /* Cards Section Layout */
+        .cards-section {
+          display: flex;
+          flex-direction: column;
+          gap: 1.5rem;
+          width: 100%;
+          max-width: 1200px;
+          align-items: center;
+        }
+
+        /* Carousel Navigation */
+        .carousel-nav {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 2rem;
+          margin-bottom: 0.5rem;
+        }
+
+        .nav-arrow {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 3rem;
+          height: 3rem;
+          background: rgba(255, 255, 255, 0.2);
+          backdrop-filter: blur(16px);
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          border-radius: 50%;
+          color: #475569;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-arrow:hover:not(.disabled) {
+          background: rgba(255, 255, 255, 0.3);
+          transform: scale(1.05);
+          color: #2563eb;
+          box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-arrow:active:not(.disabled) {
+          transform: scale(0.95);
+        }
+
+        .nav-arrow.disabled {
+          opacity: 0.3;
+          cursor: not-allowed;
+          transform: none;
+        }
+
+        .carousel-info {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.25rem;
+          min-width: 4rem;
+        }
+
+        .page-counter {
+          font-weight: 600;
+          color: #475569;
+          font-size: 0.9rem;
+          text-align: center;
+        }
+
+        /* Enhanced grid mode styling */
+        .cards-container.grid-mode {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 1.5rem;
+          width: 100%;
+          min-height: 420px;
+          transition: opacity 0.2s ease;
+        }
+
+        .cards-container.grid-mode.transitioning {
+          opacity: 0.7;
+          pointer-events: none;
+        }
+
+        .card-wrapper.grid-card {
+          transition: all 0.2s ease;
+          animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+          from {
+            opacity: 0;
+            transform: translateY(15px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        /* Pagination Dots */
+        .pagination-dots {
+          display: flex;
+          gap: 0.5rem;
+          align-items: center;
+          margin-top: 0.5rem;
+        }
+
+        .dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          border: none;
+          background: rgba(148, 163, 184, 0.3);
+          cursor: pointer;
+          transition: all 0.3s ease;
+        }
+
+        .dot:hover:not(:disabled) {
+          background: rgba(148, 163, 184, 0.5);
+          transform: scale(1.2);
+        }
+
+        .dot.active {
+          background: linear-gradient(135deg, #2563eb, #3b82f6);
+          transform: scale(1.3);
+          box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);
+        }
+
+        .dot:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        /* Mobile responsive adjustments */
+        @media (max-width: 768px) {
+          .cards-container.grid-mode {
+            grid-template-columns: 1fr;
+            max-width: 350px;
+            gap: 1rem;
+            min-height: 380px;
+          }
+
+          .carousel-nav {
+            gap: 1rem;
+          }
+
+          .nav-arrow {
+            width: 2.5rem;
+            height: 2.5rem;
+          }
+
+          .pagination-dots {
+            gap: 0.75rem;
+          }
+
+          .dot {
+            width: 12px;
+            height: 12px;
+          }
+        }
+
+        @media (max-width: 480px) {
+          .nav-arrow {
+            width: 2rem;
+            height: 2rem;
+          }
+
+          .page-counter {
+            font-size: 0.8rem;
+          }
+        }
+
+        /* Enhanced Card Styling - Fixed height to prevent scrolling */
+        :global(.app-card) {
+          height: 400px !important;
+          max-height: 400px !important;
+          overflow: hidden !important;
+          display: flex !important;
+          flex-direction: column !important;
+        }
+
+        :global(.card-content) {
+          flex: 1 !important;
+          overflow: hidden !important;
+        }
+
+        :global(.section-text) {
+          display: -webkit-box !important;
+          -webkit-line-clamp: 4 !important;
+          -webkit-box-orient: vertical !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          line-height: 1.5 !important;
+          max-height: 6rem !important;
+        }
+
+        :global(.section-content.expanded .section-text) {
+          -webkit-line-clamp: 6 !important;
+          max-height: 9rem !important;
+        }
+
+        /* Existing styles from your original CSS */
         .filter-bar {
           display: flex;
           gap: 0.5rem;
