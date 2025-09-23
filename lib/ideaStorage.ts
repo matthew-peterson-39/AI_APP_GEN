@@ -72,7 +72,7 @@ class IdeaStorageManager {
     return false;
   }
 
-    private getAllIdeas(): AppIdea[] {
+    public getAllIdeas(): AppIdea[] {
         if (typeof window === 'undefined') return [];
         try {
             const stored = localStorage.getItem(this.STORAGE_KEY);
@@ -87,7 +87,7 @@ class IdeaStorageManager {
     }
 
     // Alternative: if you prefer to get just the essential info for the AI context
-    private getExistingIdeasForContext(): Array<{name: string, problem?: string, solution?: string, category?: string}> {
+    public getExistingIdeasForContext(): Array<{name: string, problem?: string, solution?: string, category?: string}> {
         return this.getAllIdeas().map(idea => ({
             name: idea.name,
             problem: idea.problem,
@@ -97,11 +97,11 @@ class IdeaStorageManager {
     }
 
   // Save all ideas to localStorage
-  private saveAllIdeas(ideas: AppIdea[]): void {
+  public saveAllIdeas(ideas: AppIdea[]): void {
     try {
       // Keep only the most recent ideas if we exceed the limit
       const limitedIdeas = ideas.slice(-this.MAX_IDEAS);
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(limitedIdeas));
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify({ ideas: limitedIdeas }));    
     } catch (error) {
       console.error('Error saving ideas to localStorage:', error);
       // If storage is full, try to clean up old non-favorite ideas
