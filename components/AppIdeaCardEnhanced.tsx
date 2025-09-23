@@ -9,7 +9,7 @@ interface AppIdeaCardProps {
   onToggleFavorite: (ideaId: string) => void;
   isDiscarding?: boolean;
   isActive?: boolean;
-  viewMode: 'grid' | 'stack';
+  viewMode: 'grid' | 'list';
   showNavigation?: boolean;
   onNavigate?: (direction: 'next' | 'prev') => void;
 }
@@ -55,11 +55,11 @@ export default function AppIdeaCard({
   const createdDate = new Date(idea.createdAt).toLocaleDateString();
 
   return (
-    <div className={`app-card ${isDiscarding ? 'discarding' : ''} ${viewMode === 'stack' ? (isActive ? 'stack-active' : 'stack-inactive') : ''}`}>
+    <div className={`app-card ${isDiscarding ? 'discarding' : ''} ${viewMode === 'list' ? (isActive ? 'stack-active' : 'stack-inactive') : ''}`}>
       <div className="card-glow"></div>
       
       {/* Navigation buttons for stack mode */}
-      {showNavigation && viewMode === 'stack' && (
+      {showNavigation && viewMode === 'list' && (
         <>
           <button 
             className="nav-button nav-prev" 

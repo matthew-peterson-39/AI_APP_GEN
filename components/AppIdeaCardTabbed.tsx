@@ -9,7 +9,7 @@ interface AppIdeaCardProps {
   onToggleFavorite: (ideaId: string) => void;
   isDiscarding?: boolean;
   isActive?: boolean;
-  viewMode: 'grid' | 'stack';
+  viewMode: 'grid' | 'list';
   showNavigation?: boolean;
   onNavigate?: (direction: 'next' | 'prev') => void;
 }

@@ -3,14 +3,14 @@ import { useState, useEffect } from 'react';
 import { AppIdea } from '../types/AppIdea';
 import { mockAppIdeas } from '../data/mockAppIdeas';
 
-export type ViewMode = 'grid' | 'stack';
+export type ViewMode = 'grid' | 'list';
 
 export const useAppIdeas = () => {
   const [allIdeas] = useState<AppIdea[]>(mockAppIdeas);
   const [currentIdeas, setCurrentIdeas] = useState<AppIdea[]>([]);
   const [usedIndices, setUsedIndices] = useState<Set<number>>(new Set());
   const [discardingIndex, setDiscardingIndex] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('stack');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
 
   // Initialize ideas based on screen size and view mode
@@ -19,7 +19,7 @@ export const useAppIdeas = () => {
       const isMobile = window.innerWidth <= 768;
       let count: number;
       
-      if (viewMode === 'stack') {
+      if (viewMode === 'list') {
         count = isMobile ? 1 : 3;
       } else {
         count = isMobile ? 1 : 3;
@@ -85,7 +85,7 @@ export const useAppIdeas = () => {
   };
 
   const navigateCard = (direction: 'next' | 'prev') => {
-    if (viewMode !== 'stack') return;
+    if (viewMode !== 'list') return;
     
     if (direction === 'next') {
       setActiveCardIndex(prev => (prev + 1) % currentIdeas.length);

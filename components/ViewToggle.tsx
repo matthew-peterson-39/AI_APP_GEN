@@ -1,7 +1,7 @@
 // components/ViewToggle.tsx
 interface ViewToggleProps {
-  currentView: 'grid' | 'stack';
-  onViewChange: (view: 'grid' | 'stack') => void;
+  currentView: 'grid' | 'list';
+  onViewChange: (view: 'grid' | 'list') => void;
 }
 
 export default function ViewToggle({ currentView, onViewChange }: ViewToggleProps) {
@@ -23,19 +23,25 @@ export default function ViewToggle({ currentView, onViewChange }: ViewToggleProp
         </button>
         
         <button
-          className={`toggle-button ${currentView === 'stack' ? 'active' : ''}`}
-          onClick={() => onViewChange('stack')}
-          aria-label="Stack view"
+          className={`toggle-button ${currentView === 'list' ? 'active' : ''}`}
+          onClick={() => onViewChange('list')}
+          aria-label="List view"
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 2L2 7v10c0 5.55 3.84 10 9 11 5.16-1 9-5.45 9-11V7l-10-5z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="8" y1="6" x2="21" y2="6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="8" y1="12" x2="21" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="8" y1="18" x2="21" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="3" y1="6" x2="3.01" y2="6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="3" y1="12" x2="3.01" y2="12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+            <line x1="3" y1="18" x2="3.01" y2="18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
-          <span>Focus</span>
+          <span>List</span>
         </button>
       </div>
       
       <div className="view-description">
-        {currentView === 'grid' ? 'Multiple ideas' : 'Focused view'}
+        {currentView === 'grid' && 'Multiple cards'}
+        {currentView === 'list' && 'Compact list'}
       </div>
     </div>
   );

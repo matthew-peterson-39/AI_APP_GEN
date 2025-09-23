@@ -99,7 +99,7 @@ body {
   50% { transform: translateY(-20px) rotate(180deg); }
 }
 
-/* Main Layout - No Scroll Design */
+/* Main Layout */
 .main {
   z-index: 2;
   height: 100vh;
@@ -288,40 +288,31 @@ body {
   position: relative;
 }
 
-/* Cards Container */
-.cards-container.stack-mode {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  max-width: 1200px;
-  height: 100%;
-  max-height: 500px;
-}
-
+/* Cards Container - Grid and List Modes Only */
 .cards-container.grid-mode {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 1.5rem;
   width: 100%;
   max-width: 1200px;
-  height: 100%;
   align-items: center;
 }
 
-/* Card Wrapper Positioning */
-.card-wrapper.active {
-  z-index: 3;
-  transform: translateZ(0);
+.cards-container.list-mode {
+  width: 100%;
+  max-width: 800px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 0.5rem;
 }
 
-.card-wrapper.inactive {
-  position: absolute;
-  z-index: 1;
-  transform: translateZ(-50px) scale(0.9);
-  opacity: 0.3;
-  pointer-events: none;
+/* Card Wrapper Positioning */
+.card-wrapper {
+  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-wrapper.grid-card {
+  transform: translateZ(0);
 }
 
 /* Glass Card Styling */
@@ -387,23 +378,7 @@ body {
   opacity: 1;
 }
 
-/* Enhanced Card Styles for Stack Mode */
-.app-card.stack-active {
-  transform: scale(1.02);
-  box-shadow: var(--shadow-heavy);
-  background: rgba(255, 255, 255, 0.4);
-  max-width: 500px;
-  width: 100%;
-  height: auto;
-  max-height: 480px;
-}
-
-.app-card.stack-inactive {
-  transform: scale(0.85);
-  opacity: 0.6;
-  filter: blur(1px);
-}
-
+/* Grid Mode Card Styling */
 .cards-container.grid-mode .app-card {
   max-width: 350px;
   max-height: 420px;
@@ -427,17 +402,6 @@ body {
   line-height: 1.3;
   flex: 1;
 }
-
-/* Enhanced Card Header for Stack Mode */
-.app-card.stack-active .card-header {
-  padding-bottom: 2rem;
-  margin-bottom: 2rem;
-}
-
-.app-card.stack-active .card-title {
-  font-size: 1.75rem;
-}
-
 
 /* Card Content */
 .card-content {
@@ -494,11 +458,6 @@ body {
   padding-left: 2.75rem;
 }
 
-.app-card.stack-active .section-text {
-  font-size: 1.1rem;
-  line-height: 1.8;
-}
-
 /* Discard Button */
 .discard-button {
   position: absolute;
@@ -532,7 +491,7 @@ body {
   transform: scale(0.95);
 }
 
-/* Navigation Buttons */
+/* Navigation Buttons (for grid mode pagination) */
 .nav-button {
   position: absolute;
   top: 50%;
@@ -597,10 +556,6 @@ body {
   padding: 3rem 2rem;
   box-shadow: var(--shadow-light);
   max-width: 400px;
-
-  button {
-    margin-inline: auto;
-  }
 }
 
 .empty-state-hero .empty-icon {
@@ -633,16 +588,179 @@ body {
 }
 
 /* Smooth Transitions */
-.card-wrapper {
-  transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
 .hero-section {
   transition: all 0.3s ease;
 }
 
 .cards-container {
   transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* List Mode Specific Styles */
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.5rem 0;
+}
+
+.list-item {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.list-item:hover {
+  background: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-medium);
+}
+
+.list-item-content {
+  padding: 1.5rem;
+}
+
+.list-item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.list-item-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+  margin: 0;
+  flex: 1;
+}
+
+.list-item-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.favorite-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.favorite-button:hover {
+  background: rgba(255, 255, 255, 0.5);
+  transform: scale(1.05);
+}
+
+.discard-button-list {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  background: rgba(239, 68, 68, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: 10px;
+  color: #ef4444;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.discard-button-list:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
+  transform: scale(1.05);
+}
+
+.discard-button-list:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.list-item-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.list-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.list-section-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: white;
+}
+
+.list-section-icon.problem-icon {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.list-section-icon.solution-icon {
+  background: linear-gradient(135deg, #059669, #10b981);
+}
+
+.list-section-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #475569;
+}
+
+.list-section-text {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #334155;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Mobile Responsive - Vertical Layout */
@@ -675,33 +793,33 @@ body {
     text-align: center;
   }
   
-  .cards-container.stack-mode {
-    max-width: 100%;
-    padding: 0 1rem;
-    max-height: 400px;
-  }
-  
   .cards-container.grid-mode {
     grid-template-columns: 1fr;
     max-width: 350px;
     gap: 1rem;
   }
   
+  .cards-container.list-mode {
+    max-width: 100%;
+  }
+  
   .app-card {
     max-height: 380px;
   }
   
-  .app-card.stack-active {
-    max-height: 400px;
-    transform: scale(1);
+  .list-item-sections {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
   
-  .nav-prev {
-    left: -2.5rem;
+  .list-item-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
   
-  .nav-next {
-    right: -2.5rem;
+  .list-item-actions {
+    align-self: flex-end;
   }
   
   .container {
@@ -778,140 +896,336 @@ body {
     align-items: flex-start;
     gap: 1rem;
   }
+  
+  .list-item-content {
+    padding: 1rem;
+  }
+  
+  .list-item-title {
+    font-size: 1.125rem;
+  }
+  
+  .list-section-text {
+    font-size: 0.9rem;
+    -webkit-line-clamp: 2;
+  }
+  
+  .favorite-button,
+  .discard-button-list {
+    width: 2rem;
+    height: 2rem;
+  }
 }
 
-/* Add these styles to your existing globals.css file */
-
-/* Collapsible Section Styles */
-.collapsible-header {
-  cursor: pointer;
-  user-select: none;
-  transition: all 0.2s ease;
-  border-radius: 8px;
-  padding: 0.5rem;
-  margin: -0.5rem;
-  position: relative;
+/* Enhanced Card Styling - Fixed height to prevent scrolling */
+:global(.app-card) {
+  height: 400px !important;
+  max-height: 400px !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
 }
 
-.collapsible-header:hover {
-  background: rgba(255, 255, 255, 0.5);
+:global(.card-content) {
+  flex: 1 !important;
+  overflow: hidden !important;
 }
 
-.collapsible-header:active {
-  transform: scale(0.98);
+:global(.section-text) {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 4 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.5 !important;
+  max-height: 6rem !important;
 }
 
-.section-header.collapsible-header {
+:global(.section-content.expanded .section-text) {
+  -webkit-line-clamp: 6 !important;
+  max-height: 9rem !important;
+}/* Key changes for scrollable list view - Add these to your globals.css */
+
+/* Main Layout - Allow scrolling for list mode */
+.main {
+  z-index: 2;
+  min-height: 100vh;
+  padding: 1.5rem 0 0.5rem;
+  flex-direction: column;
+  /* Remove overflow: hidden for list mode */
+  overflow: visible;
+}
+
+.container {
+  padding: 0 2rem;
+  min-height: 100vh;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
+  flex-direction: column;
+  /* Remove height: 100% constraint */
 }
 
-.section-header.collapsible-header .section-title {
+/* Hero Section - Different behavior for grid vs list */
+.hero-section {
   flex: 1;
-  margin-left: 0.75rem;
-}
-
-.collapse-button {
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0.25rem;
-  border-radius: 6px;
-  color: #64748b;
-  transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-left: auto;
+  min-height: 0;
+  position: relative;
 }
 
-.collapse-button:hover {
-  background: rgba(100, 116, 139, 0.1);
+/* Grid mode keeps the constrained height */
+.hero-section.grid {
+  height: calc(100vh - 300px); /* Adjust based on your header/footer height */
+  overflow: hidden;
+}
+
+/* List mode allows natural height and scrolling */
+.hero-section.list {
+  height: auto;
+  min-height: calc(100vh - 300px);
+  align-items: flex-start;
+  padding: 2rem 0;
+}
+
+/* Cards Container - Different layouts */
+.cards-container.grid-mode {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.cards-container.list-mode {
+  width: 100%;
+  max-width: 800px;
+  /* Remove height constraint and overflow */
+  height: auto;
+  overflow: visible;
+}
+
+/* List Container - Allow natural scrolling */
+.list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  /* Remove any height constraints */
+  min-height: 0;
+}
+
+/* List Items - Cleaner spacing */
+.list-item {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  animation: fadeInUp 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  /* Ensure proper sizing */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.list-item:hover {
+  background: rgba(255, 255, 255, 0.35);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.25);
+}
+
+/* List Item Content - Better spacing */
+.list-item-content {
+  padding: 1.25rem 1.5rem;
+}
+
+/* List Item Header - Improved layout */
+.list-item-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+  gap: 1rem;
+}
+
+.list-item-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1e293b;
+  line-height: 1.3;
+  margin: 0;
+  flex: 1;
+}
+
+/* Action buttons - Smaller and cleaner */
+.list-item-actions {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.favorite-button,
+.discard-button-list {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+}
+
+.favorite-button {
+  background: rgba(255, 255, 255, 0.3);
+  color: #64748b;
+}
+
+.favorite-button.favorited {
+  background: rgba(236, 72, 153, 0.15);
+  border-color: rgba(236, 72, 153, 0.3);
+  color: #ec4899;
+}
+
+.discard-button-list {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.favorite-button:hover,
+.discard-button-list:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+/* List Sections - Improved layout */
+.list-item-sections {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.list-section-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.list-section-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: bold;
+  color: white;
+  flex-shrink: 0;
+}
+
+.list-section-icon.problem-icon {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.list-section-icon.solution-icon {
+  background: linear-gradient(135deg, #059669, #10b981);
+}
+
+.list-section-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
   color: #475569;
 }
 
-.collapse-icon {
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+.list-section-text {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #334155;
+  margin: 0;
+  /* Remove line clamping for better readability */
+  display: block;
+  overflow: visible;
+  text-overflow: initial;
 }
 
-.collapse-icon.expanded {
-  transform: rotate(0deg);
+/* Footer - Ensure it doesn't interfere */
+.footer-stats {
+  margin-top: 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
 }
 
-.collapse-icon.collapsed {
-  transform: rotate(-90deg);
-}
-
-/* Section Content Animation */
-.section-content {
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.section-content.expanded {
-  max-height: 500px;
-  opacity: 1;
-  margin-top: 0.5rem;
-}
-
-.section-content.collapsed {
-  max-height: 0;
-  opacity: 0;
-  margin-top: 0;
-}
-
-.section-content .section-text {
-  padding-left: 2.75rem;
-  transition: padding 0.3s ease;
-}
-
-/* Enhanced hover effects for collapsible sections */
-.section.problem-section:hover .collapsible-header,
-.section.solution-section:hover .collapsible-header {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.section.problem-section .collapsible-header:hover .problem-icon {
-  box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
-  transform: scale(1.05);
-}
-
-.section.solution-section .collapsible-header:hover .solution-icon {
-  box-shadow: 0 4px 16px rgba(5, 150, 105, 0.4);
-  transform: scale(1.05);
-}
-
-/* Mobile responsive adjustments for collapsible sections */
+/* Mobile responsive adjustments */
 @media (max-width: 768px) {
-  .section-content .section-text {
-    padding-left: 0;
-    margin-top: 0.5rem;
+  .hero-section.list {
+    padding: 1rem 0;
   }
   
-  .collapse-button {
-    padding: 0.4rem;
+  .list-item-content {
+    padding: 1rem;
   }
   
-  .collapsible-header {
-    padding: 0.4rem;
-    margin: -0.4rem;
+  .list-item-sections {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .list-item-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .list-item-actions {
+    align-self: flex-end;
+  }
+  
+  .list-item-title {
+    font-size: 1rem;
+  }
+  
+  .list-section-text {
+    font-size: 0.85rem;
   }
 }
 
 @media (max-width: 480px) {
-  .section-header.collapsible-header {
-    flex-direction: row;
-    align-items: center;
+  .list-item-content {
+    padding: 0.875rem;
   }
   
-  .section-header.collapsible-header .section-title {
-    margin-left: 0.5rem;
+  .list-item-title {
+    font-size: 0.95rem;
   }
   
-  .collapse-icon {
-    width: 14px;
-    height: 14px;
+  .list-section-text {
+    font-size: 0.8rem;
+  }
+  
+  .favorite-button,
+  .discard-button-list {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+  
+  .list-section-icon {
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.6rem;
   }
 }

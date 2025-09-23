@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ideaStorage, AppIdea } from '../lib/ideaStorage';
 
-export type ViewMode = 'grid' | 'stack';
+export type ViewMode = 'grid' | 'list';
 export type ViewFilter = 'unseen' | 'favorites' | 'history' | 'all';
 
 // In your hooks/useAppIdeasWithStorage.ts file, update the interface:
@@ -35,7 +35,7 @@ export interface UseAppIdeasResult {
 export const useAppIdeas = (): UseAppIdeasResult => {
   const [currentIdeas, setCurrentIdeas] = useState<AppIdea[]>([]);
   const [discardingIndex, setDiscardingIndex] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<ViewMode>('stack');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [viewFilter, setViewFilter] = useState<ViewFilter>('unseen');
   const [activeCardIndex, setActiveCardIndex] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(false);
@@ -111,7 +111,7 @@ export const useAppIdeas = (): UseAppIdeasResult => {
   const getIdeaCount = () => {
     if (!isClient) return 5;
     const isMobile = window.innerWidth <= 768;
-    return viewMode === 'stack' ? (isMobile ? 3 : 5) : (isMobile ? 2 : 6);
+    return viewMode === 'list' ? (isMobile ? 3 : 5) : (isMobile ? 2 : 6);
   };
 
 const generateNewIdeas = async (params?: { category?: string; difficulty?: 'beginner' | 'intermediate' | 'advanced' }) => {
@@ -234,7 +234,7 @@ const generateNewIdeas = async (params?: { category?: string; difficulty?: 'begi
   };
 
   const navigateCard = (direction: 'next' | 'prev') => {
-    if (viewMode !== 'stack') return;
+    if (viewMode !== 'list') return;
     
     if (direction === 'next') {
       setActiveCardIndex(prev => (prev + 1) % currentIdeas.length);
