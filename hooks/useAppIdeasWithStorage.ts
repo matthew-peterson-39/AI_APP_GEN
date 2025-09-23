@@ -5,6 +5,8 @@ import { ideaStorage, AppIdea } from '../lib/ideaStorage';
 export type ViewMode = 'grid' | 'stack';
 export type ViewFilter = 'unseen' | 'favorites' | 'history' | 'all';
 
+// In your hooks/useAppIdeasWithStorage.ts file, update the interface:
+
 export interface UseAppIdeasResult {
   currentIdeas: AppIdea[];
   discardIdea: (index: number) => void;
@@ -27,7 +29,7 @@ export interface UseAppIdeasResult {
     favoriteIdeas: number;
     categories: Record<string, number>;
   };
-  generateNewIdeas: (params?: { category?: string; difficulty?: string }) => Promise<void>;
+  generateNewIdeas: (params?: { category?: string; difficulty?: 'beginner' | 'intermediate' | 'advanced' }) => Promise<void>;
 }
 
 export const useAppIdeas = (): UseAppIdeasResult => {
@@ -112,79 +114,79 @@ export const useAppIdeas = (): UseAppIdeasResult => {
     return viewMode === 'stack' ? (isMobile ? 3 : 5) : (isMobile ? 2 : 6);
   };
 
-    const generateNewIdeas = async (params?: { category?: string; difficulty?: string }) => {
-        console.log('Generating new ideas with params:', params);
-        setLoading(true);
-        setError(null);
-        
-        try {
-        // Get full existing ideas for comprehensive context
-        const existingIdeas = ideaStorage.getAllIdeas(); // You'll need to add this method to ideaStorage
-        console.log('Sending', existingIdeas.length, 'existing ideas for context');
+const generateNewIdeas = async (params?: { category?: string; difficulty?: 'beginner' | 'intermediate' | 'advanced' }) => {
+    console.log('Generating new ideas with params:', params);
+    setLoading(true);
+    setError(null);
+    
+    try {
+      // Get full existing ideas for comprehensive context
+      const existingIdeas = ideaStorage.getAllIdeas(); // You'll need to add this method to ideaStorage
+      console.log('Sending', existingIdeas.length, 'existing ideas for context');
 
-        const response = await fetch('/api/ideas/generate', {
-            method: 'POST',
-            headers: {
-            'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-            count: Math.max(5, getIdeaCount()),
-            category: params?.category,
-            difficulty: params?.difficulty,
-            refresh: true,
-            existingIdeas: existingIdeas.map(idea => ({
-                name: idea.name,
-                problem: idea.problem,
-                solution: idea.solution,
-                category: idea.category
-            }))
-            }),
-        });
+      const response = await fetch('/api/ideas/generate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          count: Math.max(5, getIdeaCount()),
+          category: params?.category,
+          difficulty: params?.difficulty,
+          refresh: true,
+          existingIdeas: existingIdeas.map(idea => ({
+            name: idea.name,
+            problem: idea.problem,
+            solution: idea.solution,
+            category: idea.category
+          }))
+        }),
+      });
 
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(errorData.error || `HTTP ${response.status}: Failed to generate ideas`);
-        }
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || `HTTP ${response.status}: Failed to generate ideas`);
+      }
 
-        const data = await response.json();
-        console.log('Generated ideas from API:', data.ideas?.length || 0);
-        
-        // Handle the case where API returns a message instead of ideas
-        if (data.message && (!data.ideas || data.ideas.length === 0)) {
-            setError(data.message);
-            return;
-        }
-        
-        // Validate the response structure
-        if (!data.ideas || !Array.isArray(data.ideas)) {
-            throw new Error('Invalid response format: missing ideas array');
-        }
-        
-        if (data.ideas.length === 0) {
-            setError('No new ideas could be generated. Please try again.');
-            return;
-        }
-        
-        console.log('Adding', data.ideas.length, 'new ideas to storage');
-        
-        // Add new ideas to storage - since AI avoided duplicates, we expect all to be unique
-        const addedIdeas = ideaStorage.addIdeas(data.ideas);
-        console.log('Successfully added', addedIdeas.length, 'unique ideas');
+      const data = await response.json();
+      console.log('Generated ideas from API:', data.ideas?.length || 0);
+      
+      // Handle the case where API returns a message instead of ideas
+      if (data.message && (!data.ideas || data.ideas.length === 0)) {
+        setError(data.message);
+        return;
+      }
+      
+      // Validate the response structure
+      if (!data.ideas || !Array.isArray(data.ideas)) {
+        throw new Error('Invalid response format: missing ideas array');
+      }
+      
+      if (data.ideas.length === 0) {
+        setError('No new ideas could be generated. Please try again.');
+        return;
+      }
+      
+      console.log('Adding', data.ideas.length, 'new ideas to storage');
+      
+      // Add new ideas to storage - since AI avoided duplicates, we expect all to be unique
+      const addedIdeas = ideaStorage.addIdeas(data.ideas);
+      console.log('Successfully added', addedIdeas.length, 'unique ideas');
 
-        // Refresh current view
-        loadIdeasForCurrentFilter();
-        
-        if (addedIdeas.length === 0) {
-            setError('All generated ideas were detected as duplicates. Please try again.');
-        }
-        
-        } catch (err) {
-        console.error('Failed to generate new ideas:', err);
-        setError(err instanceof Error ? err.message : 'Failed to generate new ideas');
-        } finally {
-        setLoading(false);
-        }
-    };
+      // Refresh current view
+      loadIdeasForCurrentFilter();
+      
+      if (addedIdeas.length === 0) {
+        setError('All generated ideas were detected as duplicates. Please try again.');
+      }
+      
+    } catch (err) {
+      console.error('Failed to generate new ideas:', err);
+      setError(err instanceof Error ? err.message : 'Failed to generate new ideas');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const discardIdea = async (indexToDiscard: number) => {
     const ideaToDiscard = currentIdeas[indexToDiscard];
